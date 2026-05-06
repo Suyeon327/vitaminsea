@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>비타민씨하우스 메시지 생성기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f2ee;
+    --card: #ffffff;
+    --accent: #2d6a4f;
+    --text: #1a1a1a;
+    --text-muted: #888;
+    --border: #e0dbd3;
+    --radius: 16px;
+  }
+
+  body {
+    font-family: 'DM Sans', 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 80px;
+    color: var(--text);
+  }
+
+  header { text-align: center; margin-bottom: 32px; }
+
+  .logo-mark {
+    width: 48px; height: 48px;
+    background: var(--accent);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 22px;
+  }
+
+  h1 { font-size: 22px; font-weight: 500; letter-spacing: -0.3px; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: var(--text-muted); font-weight: 300; }
+
+  .tabs {
+    display: flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 20px;
+    width: 100%; max-width: 560px;
+  }
+
+  .tab-btn {
+    flex: 1; padding: 9px 12px;
+    border: none; border-radius: 9px;
+    background: transparent;
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); cursor: pointer;
+    transition: all 0.18s;
+  }
+  .tab-btn.active { background: var(--accent); color: #fff; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 28px;
+    width: 100%; max-width: 560px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .controls-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+
+  .field label {
+    font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--text-muted); display: block; margin-bottom: 6px;
+  }
+
+  select, input[type="text"] {
+    width: 100%; padding: 10px 14px;
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 14px; font-family: inherit;
+    background: var(--bg); color: var(--text);
+    transition: border-color 0.15s;
+  }
+
+  select {
+    cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+    background-color: var(--bg); padding-right: 32px;
+  }
+
+  select:focus, input[type="text"]:focus { outline: none; border-color: var(--accent); }
+  input[type="text"]::placeholder { color: #bbb; }
+
+  .divider { height: 1px; background: var(--border); margin-bottom: 20px; }
+
+  .lang-label {
+    font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--text-muted); margin-bottom: 10px;
+  }
+
+  .message-box {
+    background: var(--bg); border-radius: 12px;
+    padding: 20px; font-size: 14.5px; line-height: 1.9;
+    color: var(--text); white-space: pre-wrap;
+    min-height: 160px; border: 1px solid var(--border); margin-bottom: 16px;
+  }
+
+  .copy-btn {
+    width: 100%; padding: 13px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 10px;
+    font-size: 14px; font-family: inherit; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .copy-btn:hover { opacity: 0.88; }
+  .copy-btn:active { transform: scale(0.98); }
+  .copy-btn.copied { background: #555; }
+
+  .copy-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  footer { margin-top: 32px; font-size: 12px; color: var(--text-muted); text-align: center; }
+
+  @media (max-width: 480px) {
+    .controls, .controls-3 { grid-template-columns: 1fr; }
+    body { padding: 32px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">🍋</div>
+  <h1>비타민씨하우스</h1>
+  <p class="subtitle">메시지 생성기</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('welcome')">환영 메시지</button>
+  <button class="tab-btn" onclick="switchTab('checkin')">체크인 안내</button>
+</div>
+
+<div class="card">
+
+  <!-- 환영 메시지 -->
+  <div class="panel active" id="panel-welcome">
+    <div class="controls">
+      <div class="field">
+        <label>숙소 호수</label>
+        <select id="w-unit" onchange="renderWelcome()">
+          <option value="B-2">B-2</option>
+          <option value="B-3">B-3</option>
+          <option value="C-1">C-1</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>언어 선택</label>
+        <select id="w-lang" onchange="renderWelcome()">
+          <option value="ko">한국어</option>
+          <option value="en">영어</option>
+          <option value="zh">중국어 (간체)</option>
+          <option value="zh-tw">중국어 (번체)</option>
+          <option value="ja">일본어</option>
+          <option value="de">독일어</option>
+          <option value="fr">프랑스어</option>
+          <option value="es">스페인어</option>
+        </select>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="lang-label" id="w-lang-label">한국어 메시지</div>
+    <div class="message-box" id="w-msg"></div>
+    <button class="copy-btn" id="w-copyBtn" onclick="copyMsg('w')">
+      <svg class="copy-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      <span id="w-copyLabel">복사하기</span>
+    </button>
+  </div>
+
+  <!-- 체크인 안내 -->
+  <div class="panel" id="panel-checkin">
+    <div class="controls-3">
+      <div class="field">
+        <label>숙소 호수</label>
+        <select id="c-unit" onchange="renderCheckin()">
+          <option value="B-2">B-2</option>
+          <option value="B-3">B-3</option>
+          <option value="C-1">C-1</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>비밀번호</label>
+        <input type="text" id="c-pw" placeholder="예: 2420" maxlength="10" oninput="renderCheckin()" />
+      </div>
+      <div class="field">
+        <label>언어 선택</label>
+        <select id="c-lang" onchange="renderCheckin()">
+          <option value="ko">한국어</option>
+          <option value="en">영어</option>
+          <option value="zh">중국어 (간체)</option>
+          <option value="zh-tw">중국어 (번체)</option>
+          <option value="ja">일본어</option>
+          <option value="de">독일어</option>
+          <option value="fr">프랑스어</option>
+          <option value="es">스페인어</option>
+        </select>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="lang-label" id="c-lang-label">한국어 메시지</div>
+    <div class="message-box" id="c-msg"></div>
+    <button class="copy-btn" id="c-copyBtn" onclick="copyMsg('c')">
+      <svg class="copy-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      <span id="c-copyLabel">복사하기</span>
+    </button>
+  </div>
+
+</div>
+
+<footer>비타민씨하우스 애월 · Vitamin C House Aewol</footer>
+
+<script>
+const welcomeMessages = {
+  ko: { label: '한국어 메시지', text: (u) => `안녕하세요 😊 예약해주셔서 감사합니다.\n비타민씨하우스 ${u}에서 머무시는 동안 편안하고 좋은 시간 되시길 바랍니다.\n체크인 관련 안내는 이용 당일 메시지로 자세히 전달드리겠습니다.\n궁금하신 점 있으시면 언제든지 편하게 연락 주세요.\n안전하고 즐거운 제주 여행 되시길 바랍니다.\n조심히 오세요 🙏` },
+  en: { label: 'English message', text: (u) => `Hello 😊 Thank you so much for your reservation.\nWe hope your stay at Vitamin C House ${u} will be comfortable and memorable.\nCheck-in details will be sent to you on the day of your arrival.\nPlease feel free to reach out anytime if you have any questions.\nWishing you a safe and wonderful trip to Jeju 🙏` },
+  zh: { label: '中文消息 (简体)', text: (u) => `您好 😊 感谢您的预订！\n希望您在维生素C小屋 ${u} 的入住期间，能够度过一段轻松愉快的时光。\n入住相关信息将在您到达当天通过消息详细告知。\n如有任何疑问，欢迎随时联系我们。\n祝您前往济州岛旅途平安、玩得愉快 🙏` },
+  'zh-tw': { label: '中文訊息 (繁體)', text: (u) => `您好 😊 感謝您的預訂！\n希望您在維生素C小屋 ${u} 的入住期間，能夠度過一段輕鬆愉快的時光。\n入住相關資訊將於您抵達當天以訊息詳細通知。\n如有任何疑問，歡迎隨時與我們聯繫。\n祝您前往濟州島旅途平安、玩得開心 🙏` },
+  ja: { label: '日本語メッセージ', text: (u) => `こんにちは 😊 ご予約いただきありがとうございます。\nビタミンCハウス ${u} でのご滞在が快適で素晴らしい時間になりますよう願っております。\nチェックインに関するご案内は、ご利用当日にメッセージにてお送りいたします。\nご不明な点がございましたら、いつでもお気軽にご連絡ください。\n済州島への安全で楽しい旅をお祈りしております 🙏` },
+  de: { label: 'Deutsche Nachricht', text: (u) => `Hallo 😊 Vielen Dank für Ihre Reservierung!\nWir hoffen, dass Ihr Aufenthalt im Vitamin C House ${u} angenehm und unvergesslich wird.\nDie Check-in-Informationen erhalten Sie am Anreisetag per Nachricht.\nBei Fragen stehen wir Ihnen jederzeit gerne zur Verfügung.\nWir wünschen Ihnen eine sichere und schöne Reise nach Jeju 🙏` },
+  fr: { label: 'Message en français', text: (u) => `Bonjour 😊 Merci beaucoup pour votre réservation !\nNous espérons que votre séjour au Vitamin C House ${u} sera agréable et mémorable.\nLes informations relatives au check-in vous seront envoyées le jour de votre arrivée.\nN'hésitez pas à nous contacter à tout moment si vous avez des questions.\nNous vous souhaitons un voyage sûr et merveilleux à Jeju 🙏` },
+  es: { label: 'Mensaje en español', text: (u) => `¡Hola 😊 Muchas gracias por su reserva!\nEsperamos que su estancia en Vitamin C House ${u} sea cómoda y memorable.\nLos detalles del check-in se le enviarán el día de su llegada.\nNo dude en contactarnos en cualquier momento si tiene alguna pregunta.\nLe deseamos un viaje seguro y maravilloso a Jeju 🙏` },
+};
+
+const checkinMessages = {
+  ko: { label: '한국어 메시지', text: (u, pw) => `안녕하세요 😊 비타민씨하우스입니다. 오늘 예약해주셔서 감사합니다.\n📍 주소: 제주시 애월읍 애상로 107, 크리스마스 애월 ${u}동\n🏠 숙소 도착 후 해당 동으로 오시면 됩니다.\n🔐 현관 비밀번호: ${pw || '____'}*\n⏰ 체크인은 오후 4시 이후부터 가능합니다.\n도착 후 편하게 체크인 진행해 주시고, 입실하신 뒤 간단히 연락 부탁드립니다.\n안전하고 편안한 여행 되세요 😊` },
+  en: { label: 'English message', text: (u, pw) => `Hello 😊 This is Vitamin C House. Thank you for your reservation today.\n📍 Address: 107 Aesang-ro, Aewol-eup, Jeju-si, Christmas Aewol Building ${u}\n🏠 Please head to the building upon arrival.\n🔐 Door password: ${pw || '____'}*\n⏰ Check-in is available from 4:00 PM.\nPlease check in comfortably upon arrival and send us a quick message once you're settled in.\nHave a safe and pleasant trip 😊` },
+  zh: { label: '中文消息 (简体)', text: (u, pw) => `您好 😊 这里是维生素C小屋，感谢您今天的预订。\n📍 地址：济州市涯月邑涯上路107号，圣诞涯月 ${u}栋\n🏠 抵达后请前往对应楼栋。\n🔐 门锁密码：${pw || '____'}*\n⏰ 入住时间为下午4点以后。\n抵达后请自行办理入住，入室后请简单告知我们。\n祝您旅途平安愉快 😊` },
+  'zh-tw': { label: '中文訊息 (繁體)', text: (u, pw) => `您好 😊 這裡是維生素C小屋，感謝您今天的預訂。\n📍 地址：濟州市涯月邑涯上路107號，聖誕涯月 ${u}棟\n🏠 抵達後請前往對應樓棟。\n🔐 門鎖密碼：${pw || '____'}*\n⏰ 入住時間為下午4點以後。\n抵達後請自行辦理入住，入室後請簡單告知我們。\n祝您旅途平安愉快 😊` },
+  ja: { label: '日本語メッセージ', text: (u, pw) => `こんにちは 😊 ビタミンCハウスです。本日はご予約ありがとうございます。\n📍 住所：済州市涯月邑涯上路107、クリスマス涯月 ${u}棟\n🏠 到着後は該当棟へお越しください。\n🔐 玄関暗証番号：${pw || '____'}*\n⏰ チェックインは午後4時以降からご利用いただけます。\nお部屋に入られましたら簡単にご連絡ください。\n安全で快適な旅をお楽しみください 😊` },
+  de: { label: 'Deutsche Nachricht', text: (u, pw) => `Hallo 😊 Hier ist das Vitamin C House. Vielen Dank für Ihre heutige Reservierung.\n📍 Adresse: 107 Aesang-ro, Aewol-eup, Jeju-si, Christmas Aewol Gebäude ${u}\n🏠 Bitte gehen Sie nach der Ankunft zum entsprechenden Gebäude.\n🔐 Türcode: ${pw || '____'}*\n⏰ Check-in ist ab 16:00 Uhr möglich.\nBitte geben Sie uns kurz Bescheid, sobald Sie im Zimmer sind.\nWir wünschen Ihnen eine sichere und angenehme Reise 😊` },
+  fr: { label: 'Message en français', text: (u, pw) => `Bonjour 😊 Ici Vitamin C House. Merci pour votre réservation aujourd'hui.\n📍 Adresse : 107 Aesang-ro, Aewol-eup, Jeju-si, Bâtiment Christmas Aewol ${u}\n🏠 À votre arrivée, rendez-vous au bâtiment correspondant.\n🔐 Code d'entrée : ${pw || '____'}*\n⏰ L'enregistrement est possible à partir de 16h00.\nEnvoyez-nous un message une fois installé.\nBon voyage et séjour agréable 😊` },
+  es: { label: 'Mensaje en español', text: (u, pw) => `¡Hola 😊 Somos Vitamin C House. Gracias por su reserva de hoy.\n📍 Dirección: 107 Aesang-ro, Aewol-eup, Jeju-si, Edificio Christmas Aewol ${u}\n🏠 Al llegar, diríjase al edificio correspondiente.\n🔐 Contraseña de entrada: ${pw || '____'}*\n⏰ El check-in está disponible a partir de las 16:00.\nEnvíenos un mensaje rápido una vez instalado.\nQue tenga un viaje seguro y agradable 😊` },
+};
+
+function switchTab(tab) {
+  const isWelcome = tab === 'welcome';
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === 0 ? isWelcome : !isWelcome));
+  document.getElementById('panel-welcome').classList.toggle('active', isWelcome);
+  document.getElementById('panel-checkin').classList.toggle('active', !isWelcome);
+}
+
+function renderWelcome() {
+  const unit = document.getElementById('w-unit').value;
+  const lang = document.getElementById('w-lang').value;
+  const data = welcomeMessages[lang];
+  document.getElementById('w-msg').textContent = data.text(unit);
+  document.getElementById('w-lang-label').textContent = data.label;
+  resetCopy('w');
+}
+
+function renderCheckin() {
+  const unit = document.getElementById('c-unit').value;
+  const pw = document.getElementById('c-pw').value.trim();
+  const lang = document.getElementById('c-lang').value;
+  const data = checkinMessages[lang];
+  document.getElementById('c-msg').textContent = data.text(unit, pw);
+  document.getElementById('c-lang-label').textContent = data.label;
+  resetCopy('c');
+}
+
+function resetCopy(p) {
+  document.getElementById(p + '-copyBtn').classList.remove('copied');
+  document.getElementById(p + '-copyLabel').textContent = '복사하기';
+}
+
+function copyMsg(p) {
+  const unit = document.getElementById(p + '-unit').value;
+  const lang = document.getElementById(p + '-lang').value;
+  let text;
+  if (p === 'w') {
+    text = welcomeMessages[lang].text(unit);
+  } else {
+    const pw = document.getElementById('c-pw').value.trim();
+    text = checkinMessages[lang].text(unit, pw);
+  }
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById(p + '-copyBtn').classList.add('copied');
+    document.getElementById(p + '-copyLabel').textContent = '복사됨 ✓';
+    setTimeout(() => resetCopy(p), 2000);
+  });
+}
+
+renderWelcome();
+renderCheckin();
+</script>
+</body>
+</html>
